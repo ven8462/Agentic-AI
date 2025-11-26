@@ -10,7 +10,7 @@ from chat_bot import chat_panel
 load_dotenv()
 st.set_page_config(page_title="Job Application RAG", page_icon="🧭", layout="wide")
 
-# Sidebar: Setup and Profile
+# Setup and Profile
 with st.sidebar:
     st.header("Setup")
     default_path = "findwork_jobs_embeddings.csv"
@@ -95,7 +95,7 @@ if not rag:
 
 tabs = st.tabs(["Search & Apply", "Chatbot", "History"])
 
-# Tab 1: Search & Apply (kept as before)
+# Tab 1: Search & Apply
 with tabs[0]:
     st.subheader("Search and Apply")
 
@@ -149,7 +149,7 @@ with tabs[0]:
     job = st.session_state.get("current_job")
     if letter and job:
         st.subheader("Generated cover letter")
-        st.markdown(letter.replace("• ", "- "))  # nicer bullets in Markdown
+        st.markdown(letter.replace("• ", "- "))  
         with st.expander("Edit letter (optional)"):
             edited = st.text_area("Edit", value=letter, height=400)
             if st.button("Use edited text"):
@@ -163,11 +163,11 @@ with tabs[0]:
             st.success(f"Saved: {path}")
             st.balloons()
 
-# Tab 2: Chatbot (new, adds to existing functionality)
+# Tab 2: Chatbot
 with tabs[1]:
     chat_panel(rag)
 
-# Tab 3: History (unchanged)
+# Tab 3: History
 with tabs[2]:
     st.subheader("Recent applications")
     history = rag.get_history()
