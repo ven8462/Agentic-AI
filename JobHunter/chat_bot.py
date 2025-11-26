@@ -1,11 +1,3 @@
-# chat_bot.py
-# Chatbot that handles BOTH local RAG jobs and external Web jobs.
-#
-# Capabilities:
-# - Local RAG: Search and select from your CSV.
-# - Web RAG: "analyze <url>" -> scrapes text -> ready to generate letter.
-# - Auto-Search: "Is Google hiring?" -> searches web.
-# - Generate/Edit/Save: Works for both local and web jobs.
 
 from dataclasses import dataclass, field
 from typing import List, Dict, Optional, Any
@@ -16,7 +8,7 @@ from bs4 import BeautifulSoup
 import streamlit as st
 from openai import OpenAI
 
-# Import your existing system
+
 from job_rag_system import (
     JobRAGSystem,
     ddg_search,
@@ -26,15 +18,12 @@ from job_rag_system import (
 
 client = OpenAI()
 
-# --- 1. Enhanced Chat Memory ---
+
 
 @dataclass
 class ChatMemory:
     messages: List[Dict[str, str]] = field(default_factory=list)
-    # If a user selects a local job
     current_job_id: Optional[str] = None
-    # If a user provides a URL or external text, we build a temporary job object here
-    # Structure: {"company_name": str, "role": str, "full_description": str, "job_id": "external"}
     current_job_details: Optional[Dict[str, Any]] = None
     current_letter: Optional[str] = None
 
@@ -62,12 +51,10 @@ def scrape_url_content(url: str) -> str:
         resp.raise_for_status()
         soup = BeautifulSoup(resp.text, "html.parser")
         
-        # Remove script and style elements
         for script in soup(["script", "style", "nav", "footer"]):
             script.decompose()
             
         text = soup.get_text(separator="\n")
-        # Clean up whitespace
         lines = (line.strip() for line in text.splitlines())
         chunks = (phrase.strip() for line in lines for phrase in line.split("  "))
         text = '\n'.join(chunk for chunk in chunks if chunk)
@@ -75,7 +62,7 @@ def scrape_url_content(url: str) -> str:
     except Exception as e:
         return f"Error reading URL: {str(e)}"
 
-# --- 3. Hiring Intent Logic (unchanged) ---
+
 
 HIRING_KEYWORDS = [
     "hiring", "openings", "vacancies", "recruiting", "jobs", "positions", "roles",
@@ -85,7 +72,6 @@ HIRING_KEYWORDS = [
 def infer_hiring_intent(text: str) -> Optional[str]:
     t = text.strip().lower()
     if any(k in t for k in HIRING_KEYWORDS) or (t.startswith("is ") and " hiring" in t):
-        # Simple extraction logic
         clean = re.sub(r"[?!]", "", text)
         clean = re.sub(r"(?i)\b(is|are|does|do)\b", "", clean)
         clean = re.sub(r"(?i)\b(hiring|have|jobs|openings)\b", "", clean)
@@ -117,7 +103,7 @@ def _mk_links_md(results: List[Dict[str, str]]) -> str:
         lines.append(f"- [{title}]({url})")
     return "\n".join(lines)
 
-# --- 5. Enhanced Command Router ---
+
 
 def route_command(rag: JobRAGSystem, text: str) -> Optional[str]:
     t = text.strip()
@@ -149,7 +135,7 @@ def route_command(rag: JobRAGSystem, text: str) -> Optional[str]:
         return (f"✅ Selected local job: **{job['role']}** at {job['company_name']}.\n"
                 "Reply `generate letter` to start.")
 
-    # C) Analyze URL (New Feature: Web RAG)
+
     if tl.startswith("analyze http"):
         url = t.split(" ", 1)[-1].strip()
         content = scrape_url_content(url)
@@ -157,11 +143,10 @@ def route_command(rag: JobRAGSystem, text: str) -> Optional[str]:
         if "Error" in content:
             return f"❌ {content}"
         
-        # We need to infer Role/Company from the scraped text using OpenAI to structure it
         prompt = f"Extract 'Role' and 'Company' from this job text. Return format: Role | Company\n\nTEXT: {content[:1000]}"
         try:
             meta = client.chat.completions.create(
-                model="gpt-4o-mini", # or gpt-3.5-turbo
+                model="gpt-4o-mini",
                 messages=[{"role": "user", "content": prompt}]
             ).choices[0].message.content
             
@@ -189,7 +174,6 @@ def route_command(rag: JobRAGSystem, text: str) -> Optional[str]:
                 f"**Company:** {virtual_job['company_name']}\n\n"
                 "Reply `generate letter` to write the application.")
 
-    # D) Manual Paste (New Feature)
     if tl.startswith("set description"):
         desc = t.split(" ", 2)[-1]
         virtual_job = {
@@ -247,7 +231,7 @@ def route_command(rag: JobRAGSystem, text: str) -> Optional[str]:
             st.session_state.chat.current_letter = new_letter
         return new_letter
 
-    # H) Manual Web Search
+
     if tl.startswith("web search ") or tl.startswith("google "):
         query = t.split(" ", 2)[-1].strip()
         links = ddg_search(query, limit=5)
@@ -255,7 +239,7 @@ def route_command(rag: JobRAGSystem, text: str) -> Optional[str]:
 
     return None
 
-# --- 6. Main UI ---
+
 
 def chat_panel(rag: JobRAGSystem):
     st.header("🤖 Job Assistant (RAG + Web)")
@@ -268,17 +252,16 @@ def chat_panel(rag: JobRAGSystem):
         elif m["role"] == "user":
             st.markdown(f"**You:** {m['content']}")
 
-    # Input Box
+
     text = st.chat_input("Ex: Is BCG hiring? OR search company Apple")
     if not text:
         return
 
     add_user(text)
 
-    # 1. Check for Auto-Search Intent (e.g., "Is Tesla hiring?")
+
     company_intent = infer_hiring_intent(text)
     if company_intent and not any(text.lower().startswith(c) for c in ["web search", "search company"]):
-        # Perform auto web search
         query = f"{company_intent} careers jobs"
         links = ddg_search(query, limit=5)
         msg = (f"🔎 **I checked the web for {company_intent}.**\n\n"
@@ -288,15 +271,13 @@ def chat_panel(rag: JobRAGSystem):
         st.rerun()
         return
 
-    # 2. Check Standard Commands
+
     response = route_command(rag, text)
     if response:
         add_assistant(response)
         st.rerun()
         return
 
-    # 3. Fallback: Chatbot conversation
-    # Provide context if we have a job loaded
     job_ctx = "No specific job loaded."
     if st.session_state.chat.current_job_details:
         jd = st.session_state.chat.current_job_details
@@ -308,7 +289,7 @@ def chat_panel(rag: JobRAGSystem):
             messages=[
                 {"role": "system", "content": SYSTEM_BOOT},
                 {"role": "system", "content": f"Current Context: {job_ctx}"},
-                *st.session_state.chat.messages[-6:] # Keep context short
+                *st.session_state.chat.messages[-8:] 
             ]
         )
         add_assistant(comp.choices[0].message.content)
