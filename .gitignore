@@ -1,0 +1,27 @@
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+
+# Python build
+dist/
+build/
+*.egg-info/
+
+# Env and credentials
+.env
+*.env
+*.json
+
+# Data and artifacts
+JobHunter/data/
+!JobHunter/data/.gitkeep
+
+# Notebooks and checkpoints
+*.ipynb_checkpoints/
+
+# Logs
+logs/
+*.log

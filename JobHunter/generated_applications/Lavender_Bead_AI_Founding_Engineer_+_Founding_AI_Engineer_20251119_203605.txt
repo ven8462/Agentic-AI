@@ -1,0 +1,18 @@
+Company: Bead AI
+Role: Founding Engineer + Founding AI Engineer
+Generated: 2025-11-19 20:36:05
+============================================================
+
+I am writing to express my strong interest in the Founding Engineer + Founding AI Engineer position at Bead AI. 
+With 5 years of experience in software development, I have developed deep expertise in Software Engineer, Data Scientist.
+
+ In my current role as AI Engineer, I have successfully delivered multiple high-impact projects, including developed scalable AI models, built secure cloud infrastructure, improved audit data processing efficiency. What excites me most about this opportunity at Bead AI is to contribute to transforming auditing through AI and enable continuous risk navigation. 
+
+Your company's work in creating an autonomous trust layer that shifts audits from compliance to proactive risk management aligns perfectly with my passion for applying AI to enhance transparency and reliability in financial and operational audits. I am particularly drawn to working with a product-driven team to build innovative AI solutions on AWS and TypeScript. Key highlights of my experience include: • 
+
+Developed scalable solutions that improved system performance by X% • Led cross-functional teams in delivering critical features on time • Implemented best practices that reduced bugs and increased code quality • Mentored junior developers and fostered a collaborative team environment My technical expertise in machine learning, cloud architecture (AWS), TypeScript development, data security combined with my strong problem-solving abilities would allow me to make immediate contributions to your team. I am especially interested in advancing AI-driven audit automation to support dynamic risk assessment and assurance and believe I could add significant value in this area. I would welcome the opportunity to discuss how my background, skills, and enthusiasm can contribute to Bead AI's continued success. Thank you for considering my application. 
+
+Best regards, 
+Lavender
+lavenderanyango9@gmail.com 
+0759972442
